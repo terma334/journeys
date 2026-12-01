@@ -657,6 +657,13 @@ cursor: grab;
     border-radius: 0;
     background: rgba(0, 0, 0, 1);
 }
+#grossesVideo {
+    cursor: grab;
+}
+
+#grossesVideo:active {
+    cursor: grabbing;
+}
 
 /* Bildbeschreibung als dezente Einblendung */
 
@@ -724,6 +731,22 @@ cursor: grab;
     #grossesBild {
         transition: none;
     }
+}
+
+#lightbox {
+    cursor: grab;
+}
+
+#lightbox:active {
+    cursor: grabbing;
+}
+
+#grossesBild {
+    cursor: grab;
+}
+
+#grossesBild:active {
+    cursor: grabbing;
 }
 
 
@@ -883,6 +906,7 @@ cursor: grab;
             rgba(89, 72, 50, 1) 65%,
             rgba(48, 39, 28, 1) 100%
         );
+    
 }
 
 

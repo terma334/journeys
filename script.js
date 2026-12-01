@@ -1,6 +1,130 @@
 
 // ========================================
-// LIGHTBOX, SLIDESHOW UND TV-ZOOM
+// GALERIE, LIGHTBOX, SLIDESHOW UND ZOOM
+// ========================================
+
+
+// ========================================
+// GALERIE-DATEN
+// ========================================
+
+const bilder = [];
+
+
+// ========================================
+// GALERIE-FUNKTIONEN
+// ========================================
+
+function galerieErstellen(id, ordner, anzahl, texte = []) {
+
+    const galerie = document.getElementById(id);
+    if (!galerie) return;
+
+    for (let index = 0; index < anzahl; index++) {
+
+        const datei = `${ordner}/${index + 1}.jpg`;
+        const text = texte[index] || "";
+
+        bilder.push({
+            typ: "bild",
+            datei: datei,
+            text: text
+        });
+
+        const bildIndex = bilder.length - 1;
+
+        const figure = document.createElement("figure");
+        const img = document.createElement("img");
+
+        img.src = datei;
+        img.loading = "lazy";
+        img.onclick = () => openLightbox(bildIndex);
+
+        figure.appendChild(img);
+
+        if (text !== "") {
+
+            const caption = document.createElement("figcaption");
+            caption.textContent = text;
+
+            figure.appendChild(caption);
+        }
+
+        galerie.appendChild(figure);
+    }
+}
+
+
+function videoGalerieErstellen(id, ordner, anzahl, texte = []) {
+
+    const galerie = document.getElementById(id);
+    if (!galerie) return;
+
+    for (let index = 0; index < anzahl; index++) {
+
+        const datei = `${ordner}/${index + 1}.mp4`;
+        const text = texte[index] || "";
+
+        bilder.push({
+            typ: "video",
+            datei: datei,
+            text: text
+        });
+
+        const bildIndex = bilder.length - 1;
+
+        const figure = document.createElement("figure");
+        const container = document.createElement("div");
+
+        container.className = "videoVorschau";
+
+        const video = document.createElement("video");
+
+        video.src = datei;
+        video.preload = "metadata";
+        video.muted = true;
+
+        container.onclick = () => openLightbox(bildIndex);
+
+        const play = document.createElement("div");
+
+        play.className = "playButton";
+        play.innerHTML = "▶";
+
+        container.appendChild(video);
+        container.appendChild(play);
+
+        figure.appendChild(container);
+
+        if (text !== "") {
+
+            const caption = document.createElement("figcaption");
+            caption.textContent = text;
+
+            figure.appendChild(caption);
+        }
+
+        galerie.appendChild(figure);
+    }
+}
+
+
+function tagesTrenner(titel, untertitel, sterne = "", bild = "") {
+
+    bilder.push({
+
+        typ: "trenner",
+        titel: titel,
+        text: untertitel,
+        sterne: sterne,
+        datei: bild
+
+    });
+}
+
+
+// ========================================
+// LIGHTBOX UND ZOOM
 // ========================================
 
 let aktuellesBild = 0;
@@ -33,9 +157,13 @@ function lightboxElementeInitialisieren() {
     beschreibungElement = document.getElementById("bildBeschreibung");
     videoOverlayElement = document.getElementById("videoOverlay");
 
-    if (!lightboxElement || !grossesBildElement ||
-        !grossesVideoElement || !beschreibungElement ||
-        !videoOverlayElement) {
+    if (
+        !lightboxElement ||
+        !grossesBildElement ||
+        !grossesVideoElement ||
+        !beschreibungElement ||
+        !videoOverlayElement
+    ) {
         return false;
     }
 
@@ -44,23 +172,18 @@ function lightboxElementeInitialisieren() {
         zoomStatusElement = document.createElement("div");
         zoomStatusElement.id = "zoomStatus";
         zoomStatusElement.setAttribute("aria-live", "polite");
+
         lightboxElement.appendChild(zoomStatusElement);
-
     }
-
-    // Ereignis-Listener erst einrichten,
-    // nachdem alle Elemente vorhanden sind.
 
     if (!lightboxSteuerungInitialisiert) {
 
         lightboxSteuerungInitialisieren();
 
         lightboxSteuerungInitialisiert = true;
-
     }
 
     return true;
-
 }
 
 
@@ -79,12 +202,11 @@ function zoomZuruecksetzen() {
     }
 
     zoomStatusAktualisieren();
-
 }
 
 
 // ========================================
-// ZOOMSTATUS ANZEIGEN
+// ZOOMSTATUS
 // ========================================
 
 function zoomStatusAktualisieren() {
@@ -96,30 +218,24 @@ function zoomStatusAktualisieren() {
         zoomStatusElement.textContent =
             "Gesamtansicht · OK: Zoom";
 
-        zoomStatusElement.style.display = "block";
-
     } else {
 
         zoomStatusElement.textContent =
             zoomStufe.toFixed(1) +
             "× Zoom · Pfeile: Ausschnitt verschieben · OK: Zoom ändern";
-
-        zoomStatusElement.style.display = "block";
-
     }
 
+    zoomStatusElement.style.display = "block";
 }
 
 
 // ========================================
-// BILDGRÖSSE UND ZOOM BEGRENZEN
+// ZOOMGRENZEN BERECHNEN
 // ========================================
 
 function zoomGrenzenBerechnen() {
 
-    if (!grossesBildElement || zoomStufe === 1) {
-        return;
-    }
+    if (!grossesBildElement || zoomStufe === 1) return;
 
     const bildBreite = grossesBildElement.clientWidth;
     const bildHoehe = grossesBildElement.clientHeight;
@@ -139,7 +255,6 @@ function zoomGrenzenBerechnen() {
 
     zoomX = Math.max(-maxX, Math.min(maxX, zoomX));
     zoomY = Math.max(-maxY, Math.min(maxY, zoomY));
-
 }
 
 
@@ -162,11 +277,9 @@ function zoomAnwenden() {
         grossesBildElement.style.transform =
             "translate(" + zoomX + "px, " + zoomY +
             "px) scale(" + zoomStufe + ")";
-
     }
 
     zoomStatusAktualisieren();
-
 }
 
 
@@ -187,18 +300,15 @@ function zoomWechseln() {
     } else {
 
         zoomStufe = 1;
-
     }
 
     if (zoomStufe === 1) {
 
         zoomX = 0;
         zoomY = 0;
-
     }
 
     zoomAnwenden();
-
 }
 
 
@@ -218,7 +328,6 @@ function bildAusschnittVerschieben(richtung) {
     if (richtung === "unten") zoomY -= schritt;
 
     zoomAnwenden();
-
 }
 
 
@@ -236,6 +345,13 @@ function openLightbox(index) {
 
     const eintrag = bilder[index];
 
+    // Gesten zurücksetzen
+
+    aktiveFinger.clear();
+    pinchVerwendet = false;
+    gesteTyp = null;
+    gesteBewegt = false;
+
     zoomZuruecksetzen();
 
     grossesBildElement.style.display = "none";
@@ -246,12 +362,13 @@ function openLightbox(index) {
     grossesVideoElement.removeAttribute("src");
     grossesVideoElement.load();
 
+    beschreibungElement.style.cursor = "";
+    beschreibungElement.style.touchAction = "";
+    beschreibungElement.style.pointerEvents = "";
 
     // TAGES-TRENNER
 
     if (eintrag.typ === "trenner") {
-
-        grossesBildElement.style.display = "none";
 
         beschreibungElement.innerHTML =
 
@@ -285,39 +402,44 @@ function openLightbox(index) {
 
             '</div>';
 
-    }
+        beschreibungElement.style.pointerEvents = "auto";
+        beschreibungElement.style.cursor = "grab";
+        beschreibungElement.style.touchAction = "none";
 
+        const trenner = beschreibungElement.querySelector(".tagesTrenner");
+
+        if (trenner) {
+            trenner.style.cursor = "grab";
+            trenner.style.touchAction = "none";
+        }
+    }
 
     // VIDEO
 
     else if (eintrag.typ === "video") {
+
+        beschreibungElement.textContent = eintrag.text || "";
 
         grossesVideoElement.src = eintrag.datei;
         grossesVideoElement.style.display = "block";
         grossesVideoElement.load();
 
         videoOverlayElement.style.display = "flex";
-        beschreibungElement.textContent = eintrag.text || "";
-
     }
-
 
     // NORMALES BILD
 
     else {
 
-        grossesBildElement.src = eintrag.datei;
-        grossesBildElement.style.display = "block";
-
         beschreibungElement.textContent = eintrag.text || "";
 
+        grossesBildElement.src = eintrag.datei;
+        grossesBildElement.style.display = "block";
     }
-
 
     lightboxElement.style.display = "flex";
 
     zoomStatusAktualisieren();
-
 }
 
 
@@ -329,6 +451,10 @@ function closeLightbox() {
 
     if (!lightboxElementeInitialisieren()) return;
 
+    aktiveFinger.clear();
+    pinchVerwendet = false;
+    gesteTyp = null;
+
     grossesVideoElement.pause();
     grossesVideoElement.removeAttribute("src");
     grossesVideoElement.load();
@@ -336,8 +462,11 @@ function closeLightbox() {
     lightboxElement.style.display = "none";
     videoOverlayElement.style.display = "none";
 
-    zoomZuruecksetzen();
+    beschreibungElement.style.cursor = "";
+    beschreibungElement.style.touchAction = "";
+    beschreibungElement.style.pointerEvents = "";
 
+    zoomZuruecksetzen();
 }
 
 
@@ -351,11 +480,9 @@ function nextImage() {
 
         closeLightbox();
         return;
-
     }
 
     openLightbox(aktuellesBild + 1);
-
 }
 
 
@@ -364,7 +491,6 @@ function prevImage() {
     if (aktuellesBild <= 0) return;
 
     openLightbox(aktuellesBild - 1);
-
 }
 
 
@@ -378,88 +504,67 @@ document.addEventListener("keydown", function(e) {
         lightboxElement = document.getElementById("lightbox");
     }
 
-    if (!lightboxElement ||
-        lightboxElement.style.display !== "flex") {
+    if (
+        !lightboxElement ||
+        lightboxElement.style.display !== "flex"
+    ) {
         return;
     }
 
     const taste = e.key;
 
-
-    // Zoom: OK / Enter / Leertaste
-
     if (taste === "Enter" || taste === " ") {
 
-        e.preventDefault();
-        zoomWechseln();
+        if (bilder[aktuellesBild]?.typ === "bild") {
+
+            e.preventDefault();
+            zoomWechseln();
+        }
+
         return;
-
     }
-
-
-    // Schließen: Escape / Backspace
 
     if (taste === "Escape" || taste === "Backspace") {
 
         e.preventDefault();
         closeLightbox();
+
         return;
-
     }
-
-
-    // Bei Zoom verschieben die Pfeile das Foto.
 
     if (zoomStufe > 1) {
 
         if (taste === "ArrowLeft") {
-
             e.preventDefault();
             bildAusschnittVerschieben("links");
-
         }
 
         if (taste === "ArrowRight") {
-
             e.preventDefault();
             bildAusschnittVerschieben("rechts");
-
         }
 
         if (taste === "ArrowUp") {
-
             e.preventDefault();
-            e.stopPropagation();
             bildAusschnittVerschieben("oben");
-
         }
 
         if (taste === "ArrowDown") {
-
             e.preventDefault();
             bildAusschnittVerschieben("unten");
-
         }
 
         return;
-
     }
 
-
-    // In der Gesamtansicht blättern.
-
     if (taste === "ArrowRight") {
-
         e.preventDefault();
         nextImage();
-
     }
 
     if (taste === "ArrowLeft") {
-
         e.preventDefault();
         prevImage();
-
     }
 
 });
@@ -473,10 +578,15 @@ function videoStarten() {
 
     const video = document.getElementById("grossesVideo");
 
+    if (!video) return;
+
     video.play();
 
-    document.getElementById("videoOverlay").style.display = "none";
+    const overlay = document.getElementById("videoOverlay");
 
+    if (overlay) {
+        overlay.style.display = "none";
+    }
 }
 
 
@@ -486,14 +596,16 @@ function videoStarten() {
 
 function toggleMenu() {
 
-    document.getElementById("nav").classList.toggle("offen");
+    const nav = document.getElementById("nav");
 
+    if (nav) {
+        nav.classList.toggle("offen");
+    }
 }
 
 
 // ========================================
-// SMARTPHONE UND MAUS:
-// PINCH-ZOOM, VERSCHIEBEN UND BLÄTTERN
+// GESTENSTEUERUNG
 // ========================================
 
 const aktiveFinger = new Map();
@@ -513,15 +625,20 @@ let bewegungsStartY = 0;
 let letzteTouchZeit = 0;
 let letzterTouchKlick = 0;
 
-let touchBewegt = false;
-let pinchVerwendet = false;
-
 let letzterTapX = 0;
 let letzterTapY = 0;
 
+let pinchVerwendet = false;
+let gesteBewegt = false;
+let letzteGesteZeit = 0;
+
+let gesteTyp = null;
+
+let klickUnterdrueckenBis = 0;
+
 
 // ========================================
-// HILFSFUNKTIONEN FÜR FINGER
+// HILFSFUNKTIONEN
 // ========================================
 
 function fingerAbstand(a, b) {
@@ -530,81 +647,216 @@ function fingerAbstand(a, b) {
         a.x - b.x,
         a.y - b.y
     );
-
 }
 
 
 function fingerMitte(a, b) {
 
     return {
+
         x: (a.x + b.x) / 2,
         y: (a.y + b.y) / 2
-    };
 
+    };
 }
 
 
 function fingerPosition(e) {
 
     return {
+
         x: e.clientX,
         y: e.clientY
-    };
 
+    };
 }
 
 
 // ========================================
-// ZOOMSTEUERUNG INITIALISIEREN
+// LIGHTBOX-GESTEN INITIALISIEREN
 // ========================================
 
 function lightboxSteuerungInitialisieren() {
 
 
-    // Hintergrundklick zum Schließen
+   
+    // ------------------------------------
+    // HINTERGRUNDKLICK ZUM SCHLIESSEN
+    // ------------------------------------
 
     lightboxElement.addEventListener("click", function(e) {
 
-        if (e.target === lightboxElement) {
-            closeLightbox();
+        // Klick nach einer Wischbewegung ignorieren
+
+        if (Date.now() < klickUnterdrueckenBis) {
+
+            e.preventDefault();
+            e.stopPropagation();
+            return;
         }
 
-    });
+        const eintrag = bilder[aktuellesBild];
+
+        if (!eintrag) return;
+
+        // Direkter Klick auf den Lightbox-Hintergrund
+
+        if (e.target === lightboxElement) {
+            closeLightbox();
+            return;
+        }
+
+        // Klick auf den schwarzen seitlichen Rand
+        // bei Foto oder Video schließt die Lightbox
+
+        if (
+            eintrag.typ === "bild" ||
+            eintrag.typ === "video"
+        ) {
+
+            const medium = eintrag.typ === "bild"
+                ? grossesBildElement
+                : grossesVideoElement;
+
+            const bereich = medium.getBoundingClientRect();
+
+            const seitlicherRand =
+                e.clientX < bereich.left ||
+                e.clientX > bereich.right;
+
+            const innerhalbDerHoehe =
+                e.clientY >= bereich.top &&
+                e.clientY <= bereich.bottom;
+
+            if (seitlicherRand && innerhalbDerHoehe) {
+                closeLightbox();
+            }
+        }
+
+    }, true);
 
 
+
+    
+    
     // ------------------------------------
     // POINTERDOWN
     // ------------------------------------
 
-    grossesBildElement.addEventListener("pointerdown", function(e) {
+    lightboxElement.addEventListener("pointerdown", function(e) {
+
+        const eintrag = bilder[aktuellesBild];
+
+        if (!eintrag) return;
 
         if (e.pointerType === "mouse" && e.button !== 0) return;
 
+        // FOTO
+
+        if (eintrag.typ === "bild") {
+
+            const aufFoto = e.target === grossesBildElement;
+
+            const bildBereich =
+                grossesBildElement.getBoundingClientRect();
+
+            const aufSeitlichemRand =
+                zoomStufe === 1 &&
+                e.target !== grossesBildElement &&
+                e.clientX >= 0 &&
+                e.clientX <= window.innerWidth &&
+                (
+                    e.clientX < bildBereich.left ||
+                    e.clientX > bildBereich.right
+                );
+
+            if (!aufFoto && !aufSeitlichemRand) return;
+
+            gesteTyp = "bild";
+        }
+
+        // TAGES-TRENNER
+
+        else if (eintrag.typ === "trenner") {
+
+            if (
+                !e.target.closest ||
+                !e.target.closest(".tagesTrenner")
+            ) {
+                return;
+            }
+
+            gesteTyp = "trenner";
+        }
+
+        // VIDEO
+
+        else if (eintrag.typ === "video") {
+
+            const videoBereich =
+                grossesVideoElement.getBoundingClientRect();
+
+            const aufVideo =
+                e.target === grossesVideoElement;
+
+            const aufSeitlichemRand =
+                e.target !== grossesVideoElement &&
+                e.target !== videoOverlayElement &&
+                e.clientX >= 0 &&
+                e.clientX <= window.innerWidth &&
+                (
+                    e.clientX < videoBereich.left ||
+                    e.clientX > videoBereich.right
+                ) &&
+                e.clientY >= videoBereich.top &&
+                e.clientY <= videoBereich.bottom;
+
+            if (!aufVideo && !aufSeitlichemRand) {
+
+                if (e.target !== videoOverlayElement) return;
+            }
+
+            if (aufVideo) {
+
+                // Unteren Bereich für Videosteuerung freihalten
+
+                if (e.clientY > videoBereich.bottom - 65) return;
+            }
+
+            gesteTyp = "video";
+        }
+
+        else {
+            return;
+        }
+
         if (aktiveFinger.size >= 2) return;
 
-        e.preventDefault();
+        if (gesteTyp !== "video") {
+            e.preventDefault();
+        }
 
-        grossesBildElement.setPointerCapture(e.pointerId);
+        try {
+
+            e.target.setPointerCapture(e.pointerId);
+
+        } catch (fehler) {
+
+            return;
+        }
 
         aktiveFinger.set(
             e.pointerId,
             fingerPosition(e)
         );
 
-        touchBewegt = false;
+        bewegungsStartX = e.clientX;
+        bewegungsStartY = e.clientY;
 
-        if (aktiveFinger.size === 1) {
+        startZoomX = zoomX;
+        startZoomY = zoomY;
 
-            bewegungsStartX = e.clientX;
-            bewegungsStartY = e.clientY;
-
-            startZoomX = zoomX;
-            startZoomY = zoomY;
-
-        }
-
-
-        // Zweiter Finger: Pinch vorbereiten
+        gesteBewegt = false;
 
         if (aktiveFinger.size === 2) {
 
@@ -629,31 +881,47 @@ function lightboxSteuerungInitialisieren() {
             startMitteY = mitte.y;
 
             pinchVerwendet = true;
-
         }
 
     });
+
+
 
 
     // ------------------------------------
     // POINTERMOVE
     // ------------------------------------
 
-    grossesBildElement.addEventListener("pointermove", function(e) {
+    lightboxElement.addEventListener("pointermove", function(e) {
 
         if (!aktiveFinger.has(e.pointerId)) return;
-
-        e.preventDefault();
 
         aktiveFinger.set(
             e.pointerId,
             fingerPosition(e)
         );
 
+        const differenzX = e.clientX - bewegungsStartX;
+        const differenzY = e.clientY - bewegungsStartY;
 
-        // Zwei Finger: stufenloser Pinch-Zoom
+        if (
+            Math.abs(differenzX) > 8 ||
+            Math.abs(differenzY) > 8
+        ) {
 
-        if (aktiveFinger.size === 2) {
+            gesteBewegt = true;
+        }
+
+        if (gesteBewegt) {
+            e.preventDefault();
+        }
+
+        // PINCH-ZOOM NUR BEI FOTOS
+
+        if (
+            aktiveFinger.size === 2 &&
+            gesteTyp === "bild"
+        ) {
 
             const finger = [...aktiveFinger.values()];
 
@@ -669,15 +937,13 @@ function lightboxSteuerungInitialisieren() {
 
             if (startAbstand > 0) {
 
-                const neuerZoom = Math.max(
+                zoomStufe = Math.max(
                     1,
                     Math.min(
                         6,
                         startZoom * (abstand / startAbstand)
                     )
                 );
-
-                zoomStufe = neuerZoom;
 
                 if (zoomStufe === 1) {
 
@@ -691,24 +957,21 @@ function lightboxSteuerungInitialisieren() {
 
                     zoomY = startZoomY +
                         (mitte.y - startMitteY);
-
                 }
 
                 zoomAnwenden();
-
             }
 
-            touchBewegt = true;
-
             return;
-
         }
 
+        // GEZOOMTES FOTO VERSCHIEBEN
 
-        // Ein Finger: Bild verschieben,
-        // wenn bereits hineingezoomt wurde.
-
-        if (aktiveFinger.size === 1 && zoomStufe > 1) {
+        if (
+            aktiveFinger.size === 1 &&
+            gesteTyp === "bild" &&
+            zoomStufe > 1
+        ) {
 
             zoomX = startZoomX +
                 (e.clientX - bewegungsStartX);
@@ -717,167 +980,163 @@ function lightboxSteuerungInitialisieren() {
                 (e.clientY - bewegungsStartY);
 
             zoomAnwenden();
-
-            touchBewegt = true;
-
-            return;
-
-        }
-
-
-        // Bewegung erkennen, damit ein Wischen
-        // nicht als Doppeltippen gewertet wird.
-
-        if (
-            Math.abs(e.clientX - bewegungsStartX) > 8 ||
-            Math.abs(e.clientY - bewegungsStartY) > 8
-        ) {
-
-            touchBewegt = true;
-
         }
 
     });
 
 
     // ------------------------------------
-// POINTERUP
-// ------------------------------------
+    // POINTERUP
+    // ------------------------------------
 
-grossesBildElement.addEventListener("pointerup", function(e) {
+    lightboxElement.addEventListener("pointerup", function(e) {
 
-    if (!aktiveFinger.has(e.pointerId)) return;
+        if (!aktiveFinger.has(e.pointerId)) return;
 
-    aktiveFinger.delete(e.pointerId);
+        aktiveFinger.delete(e.pointerId);
 
+        // Nach Pinch mit einem Finger weiterarbeiten
 
-    // Nach einem Pinch mit einem Finger
-    // weiter verschieben können.
+        if (aktiveFinger.size === 1) {
 
-    if (aktiveFinger.size === 1) {
+            const verbleibenderFinger =
+                [...aktiveFinger.values()][0];
 
-        const verbleibenderFinger =
-            [...aktiveFinger.values()][0];
+            bewegungsStartX = verbleibenderFinger.x;
+            bewegungsStartY = verbleibenderFinger.y;
 
-        bewegungsStartX = verbleibenderFinger.x;
-        bewegungsStartY = verbleibenderFinger.y;
+            startZoomX = zoomX;
+            startZoomY = zoomY;
 
-        startZoomX = zoomX;
-        startZoomY = zoomY;
+            startAbstand = 0;
 
-        startAbstand = 0;
-
-        return;
-
-    }
-
-
-    if (aktiveFinger.size !== 0) return;
-
-
-    const differenzX = e.clientX - bewegungsStartX;
-    const differenzY = e.clientY - bewegungsStartY;
-
-
-    // Nach einem Pinch nicht versehentlich blättern.
-
-    if (pinchVerwendet) {
-
-        letzteTouchZeit = 0;
-        letzterTouchKlick = Date.now();
-
-        pinchVerwendet = false;
-        startAbstand = 0;
-
-        return;
-
-    }
-
-
-    // WISCHEN: Bei normaler Bildgröße blättern.
-    // Eine erkannte Fingerbewegung ist hier ausdrücklich erlaubt.
-
-    if (
-        zoomStufe === 1 &&
-        Math.abs(differenzX) > 90 &&
-        Math.abs(differenzX) > Math.abs(differenzY)
-    ) {
-
-        if (differenzX < 0) {
-            nextImage();
-        } else {
-            prevImage();
+            return;
         }
 
-        letzteTouchZeit = 0;
-        letzterTouchKlick = Date.now();
+        if (aktiveFinger.size !== 0) return;
 
-        return;
+        const differenzX = e.clientX - bewegungsStartX;
+        const differenzY = e.clientY - bewegungsStartY;
 
-    }
+        const jetzt = Date.now();
 
+        // PINCH BEENDET
 
-    // DOPPELTIPPEN: Vergrößern oder zurücksetzen.
+        if (pinchVerwendet) {
 
-    const tapBewegung =
-        Math.abs(differenzX) < 15 &&
-        Math.abs(differenzY) < 15;
+            letzteTouchZeit = 0;
+            letzterTouchKlick = jetzt;
 
-    const jetzt = Date.now();
+            pinchVerwendet = false;
+            startAbstand = 0;
 
-    const tapAbstand = Math.hypot(
-        e.clientX - letzterTapX,
-        e.clientY - letzterTapY
-    );
+            letzteGesteZeit = jetzt;
+            klickUnterdrueckenBis = jetzt + 600;
 
-    if (
-        tapBewegung &&
-        jetzt - letzteTouchZeit < 400 &&
-        tapAbstand < 40
-    ) {
+            gesteTyp = null;
 
-        if (zoomStufe === 1) {
-
-            zoomStufe = 2;
-            zoomX = 0;
-            zoomY = 0;
-
-            zoomAnwenden();
-
-        } else {
-
-            zoomZuruecksetzen();
-
+            return;
         }
 
-        letzteTouchZeit = 0;
+        // HORIZONTALE BEWEGUNG
 
-    } else if (tapBewegung) {
+        const horizontaleBewegung =
+            Math.abs(differenzX) > 70 &&
+            Math.abs(differenzX) > Math.abs(differenzY);
 
-        letzteTouchZeit = jetzt;
+        const darfBlaettern =
+            gesteTyp === "trenner" ||
+            gesteTyp === "video" ||
+            (gesteTyp === "bild" && zoomStufe === 1);
 
-        letzterTapX = e.clientX;
-        letzterTapY = e.clientY;
+        if (horizontaleBewegung && darfBlaettern) {
 
-    } else {
+            klickUnterdrueckenBis = jetzt + 700;
 
-        letzteTouchZeit = 0;
+            letzteTouchZeit = 0;
+            letzterTouchKlick = jetzt;
+            letzteGesteZeit = jetzt;
 
-    }
+            const richtung = differenzX < 0 ? "weiter" : "zurueck";
 
+            gesteTyp = null;
+            startAbstand = 0;
 
-    letzterTouchKlick = jetzt;
+            if (richtung === "weiter") {
+                nextImage();
+            } else {
+                prevImage();
+            }
 
-    startAbstand = 0;
+            return;
+        }
 
-});
+        // DOPPELTIPPEN NUR BEI FOTOS
+
+        const tapBewegung =
+            Math.abs(differenzX) < 15 &&
+            Math.abs(differenzY) < 15;
+
+        if (
+            gesteTyp === "bild" &&
+            e.pointerType !== "mouse" &&
+            tapBewegung
+        ) {
+
+            const tapAbstand = Math.hypot(
+                e.clientX - letzterTapX,
+                e.clientY - letzterTapY
+            );
+
+            if (
+                jetzt - letzteTouchZeit < 400 &&
+                tapAbstand < 40
+            ) {
+
+                if (zoomStufe === 1) {
+
+                    zoomStufe = 2;
+                    zoomX = 0;
+                    zoomY = 0;
+
+                    zoomAnwenden();
+
+                } else {
+
+                    zoomZuruecksetzen();
+                }
+
+                letzteTouchZeit = 0;
+
+            } else {
+
+                letzteTouchZeit = jetzt;
+
+                letzterTapX = e.clientX;
+                letzterTapY = e.clientY;
+            }
+
+            letzterTouchKlick = jetzt;
+        }
+
+        if (gesteBewegt) {
+
+            letzteTouchZeit = 0;
+            letzteGesteZeit = jetzt;
+            klickUnterdrueckenBis = jetzt + 600;
+        }
+
+        startAbstand = 0;
+        gesteTyp = null;
+
+    });
 
 
     // ------------------------------------
     // POINTERCANCEL
     // ------------------------------------
 
-    grossesBildElement.addEventListener("pointercancel", function(e) {
+    lightboxElement.addEventListener("pointercancel", function(e) {
 
         aktiveFinger.delete(e.pointerId);
 
@@ -887,6 +1146,7 @@ grossesBildElement.addEventListener("pointerup", function(e) {
 
         pinchVerwendet = false;
         letzteTouchZeit = 0;
+        gesteTyp = null;
 
     });
 
@@ -911,7 +1171,6 @@ grossesBildElement.addEventListener("pointerup", function(e) {
 
             zoomX = 0;
             zoomY = 0;
-
         }
 
         zoomAnwenden();
@@ -927,14 +1186,13 @@ grossesBildElement.addEventListener("pointerup", function(e) {
 
         e.stopPropagation();
 
-        // Touch-Klicks nicht zusätzlich verarbeiten.
+        if (Date.now() - letzteGesteZeit < 500) return;
 
         if (Date.now() - letzterTouchKlick < 500) return;
 
         zoomWechseln();
 
     });
-
 
 }
 
