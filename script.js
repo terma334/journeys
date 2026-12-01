@@ -739,6 +739,7 @@ function lightboxSteuerungInitialisieren() {
 
     
     
+  
     // ------------------------------------
     // POINTERDOWN
     // ------------------------------------
@@ -748,35 +749,45 @@ function lightboxSteuerungInitialisieren() {
         const eintrag = bilder[aktuellesBild];
 
         if (!eintrag) return;
-
         if (e.pointerType === "mouse" && e.button !== 0) return;
 
-        // FOTO
+        const lightboxBereich = lightboxElement.getBoundingClientRect();
 
+        const aufBedienelement =
+            e.target.closest &&
+            e.target.closest("#lightbox button, #lightbox a, #zoomStatus");
+
+        if (aufBedienelement) return;
+
+        // FOTO
         if (eintrag.typ === "bild") {
 
             const aufFoto = e.target === grossesBildElement;
+            const bildBereich = grossesBildElement.getBoundingClientRect();
 
-            const bildBereich =
-                grossesBildElement.getBoundingClientRect();
+            const innerhalbLightbox =
+                e.clientX >= lightboxBereich.left &&
+                e.clientX <= lightboxBereich.right &&
+                e.clientY >= lightboxBereich.top &&
+                e.clientY <= lightboxBereich.bottom;
 
-            const aufSeitlichemRand =
+            const aufRand =
                 zoomStufe === 1 &&
                 e.target !== grossesBildElement &&
-                e.clientX >= 0 &&
-                e.clientX <= window.innerWidth &&
+                innerhalbLightbox &&
                 (
                     e.clientX < bildBereich.left ||
-                    e.clientX > bildBereich.right
+                    e.clientX > bildBereich.right ||
+                    e.clientY < bildBereich.top ||
+                    e.clientY > bildBereich.bottom
                 );
 
-            if (!aufFoto && !aufSeitlichemRand) return;
+            if (!aufFoto && !aufRand) return;
 
             gesteTyp = "bild";
         }
 
         // TAGES-TRENNER
-
         else if (eintrag.typ === "trenner") {
 
             if (
@@ -790,36 +801,35 @@ function lightboxSteuerungInitialisieren() {
         }
 
         // VIDEO
-
         else if (eintrag.typ === "video") {
 
-            const videoBereich =
-                grossesVideoElement.getBoundingClientRect();
+            const videoBereich = grossesVideoElement.getBoundingClientRect();
 
-            const aufVideo =
-                e.target === grossesVideoElement;
+            const aufVideo = e.target === grossesVideoElement;
+            const aufOverlay = e.target === videoOverlayElement;
 
-            const aufSeitlichemRand =
-                e.target !== grossesVideoElement &&
-                e.target !== videoOverlayElement &&
-                e.clientX >= 0 &&
-                e.clientX <= window.innerWidth &&
+            const innerhalbLightbox =
+                e.clientX >= lightboxBereich.left &&
+                e.clientX <= lightboxBereich.right &&
+                e.clientY >= lightboxBereich.top &&
+                e.clientY <= lightboxBereich.bottom;
+
+            const aufRand =
+                !aufVideo &&
+                !aufOverlay &&
+                innerhalbLightbox &&
                 (
                     e.clientX < videoBereich.left ||
-                    e.clientX > videoBereich.right
-                ) &&
-                e.clientY >= videoBereich.top &&
-                e.clientY <= videoBereich.bottom;
+                    e.clientX > videoBereich.right ||
+                    e.clientY < videoBereich.top ||
+                    e.clientY > videoBereich.bottom
+                );
 
-            if (!aufVideo && !aufSeitlichemRand) {
-
-                if (e.target !== videoOverlayElement) return;
-            }
+            if (!aufVideo && !aufRand && !aufOverlay) return;
 
             if (aufVideo) {
 
                 // Unteren Bereich für Videosteuerung freihalten
-
                 if (e.clientY > videoBereich.bottom - 65) return;
             }
 
@@ -837,11 +847,8 @@ function lightboxSteuerungInitialisieren() {
         }
 
         try {
-
             e.target.setPointerCapture(e.pointerId);
-
         } catch (fehler) {
-
             return;
         }
 
@@ -884,6 +891,7 @@ function lightboxSteuerungInitialisieren() {
         }
 
     });
+
 
 
 

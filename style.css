@@ -449,6 +449,7 @@ figcaption {
     overflow: hidden;
     justify-content: center;
     align-items: center;
+    touch-action: pan-y;
 }
 
 /* Grundgestaltung des Lightbox-Inhalts */
@@ -656,6 +657,7 @@ cursor: grab;
     height: auto;
     border-radius: 0;
     background: rgba(0, 0, 0, 1);
+    touch-action: pan-y;
 }
 #grossesVideo {
     cursor: grab;
