@@ -684,60 +684,47 @@ function lightboxSteuerungInitialisieren() {
     // HINTERGRUNDKLICK ZUM SCHLIESSEN
     // ------------------------------------
 
-    lightboxElement.addEventListener("click", function(e) {
 
-        // Klick nach einer Wischbewegung ignorieren
+lightboxElement.addEventListener("click", function(e) {
 
-        if (Date.now() < klickUnterdrueckenBis) {
+    // Klick nach einer Wischbewegung ignorieren
+    if (Date.now() < klickUnterdrueckenBis) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+    }
 
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-        }
+    const eintrag = bilder[aktuellesBild];
+    if (!eintrag) return;
 
-        const eintrag = bilder[aktuellesBild];
+    // Direkter Klick auf den Hintergrund
+    if (e.target === lightboxElement) {
+        closeLightbox();
+        return;
+    }
 
-        if (!eintrag) return;
+    // Schwarze Ränder bei Fotos und Videos
+    if (eintrag.typ === "bild" || eintrag.typ === "video") {
 
-        // Direkter Klick auf den Lightbox-Hintergrund
+        const medium = eintrag.typ === "bild"
+            ? grossesBildElement
+            : grossesVideoElement;
 
-        if (e.target === lightboxElement) {
+        const bereich = medium.getBoundingClientRect();
+
+        const ausserhalbMedium =
+            e.clientX < bereich.left ||
+            e.clientX > bereich.right ||
+            e.clientY < bereich.top ||
+            e.clientY > bereich.bottom;
+
+        if (ausserhalbMedium) {
             closeLightbox();
-            return;
         }
+    }
 
-        // Klick auf den schwarzen seitlichen Rand
-        // bei Foto oder Video schließt die Lightbox
-
-        if (
-            eintrag.typ === "bild" ||
-            eintrag.typ === "video"
-        ) {
-
-            const medium = eintrag.typ === "bild"
-                ? grossesBildElement
-                : grossesVideoElement;
-
-            const bereich = medium.getBoundingClientRect();
-
-            const seitlicherRand =
-                e.clientX < bereich.left ||
-                e.clientX > bereich.right;
-
-            const innerhalbDerHoehe =
-                e.clientY >= bereich.top &&
-                e.clientY <= bereich.bottom;
-
-            if (seitlicherRand && innerhalbDerHoehe) {
-                closeLightbox();
-            }
-        }
-
-    }, true);
-
-
-
-    
+}, true);
+   
     
   
     // ------------------------------------
