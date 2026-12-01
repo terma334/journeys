@@ -638,6 +638,13 @@ figcaption {
     flex: 0 1 auto;
     transform-origin: center center;
     transition: transform 0.15s ease-out;
+/* Touch-Steuerung für Zoom und Verschieben */
+
+touch-action: none;
+user-select: none;
+-webkit-user-select: none;
+-webkit-user-drag: none;
+cursor: grab;
 }
 
 /* Video ebenfalls möglichst groß darstellen */
