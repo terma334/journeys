@@ -516,6 +516,9 @@ let letzterTouchKlick = 0;
 let touchBewegt = false;
 let pinchVerwendet = false;
 
+let letzterTapX = 0;
+let letzterTapY = 0;
+
 
 // ========================================
 // HILFSFUNKTIONEN FÜR FINGER
@@ -738,121 +741,136 @@ function lightboxSteuerungInitialisieren() {
 
 
     // ------------------------------------
-    // POINTERUP
-    // ------------------------------------
+// POINTERUP
+// ------------------------------------
 
-    grossesBildElement.addEventListener("pointerup", function(e) {
+grossesBildElement.addEventListener("pointerup", function(e) {
 
-        if (!aktiveFinger.has(e.pointerId)) return;
+    if (!aktiveFinger.has(e.pointerId)) return;
 
-        aktiveFinger.delete(e.pointerId);
-
-
-        // Nach einem Pinch mit einem Finger
-        // weiter verschieben können.
-
-        if (aktiveFinger.size === 1) {
-
-            const verbleibenderFinger =
-                [...aktiveFinger.values()][0];
-
-            bewegungsStartX = verbleibenderFinger.x;
-            bewegungsStartY = verbleibenderFinger.y;
-
-            startZoomX = zoomX;
-            startZoomY = zoomY;
-
-            startAbstand = 0;
-
-            return;
-
-        }
+    aktiveFinger.delete(e.pointerId);
 
 
-        // Erst wenn alle Finger losgelassen wurden.
+    // Nach einem Pinch mit einem Finger
+    // weiter verschieben können.
 
-        if (aktiveFinger.size !== 0) return;
+    if (aktiveFinger.size === 1) {
 
+        const verbleibenderFinger =
+            [...aktiveFinger.values()][0];
 
-        const differenzX = e.clientX - bewegungsStartX;
-        const differenzY = e.clientY - bewegungsStartY;
+        bewegungsStartX = verbleibenderFinger.x;
+        bewegungsStartY = verbleibenderFinger.y;
 
-
-        // Nach einem Pinch nicht versehentlich blättern.
-
-        if (pinchVerwendet) {
-
-            letzteTouchZeit = 0;
-            letzterTouchKlick = Date.now();
-
-            pinchVerwendet = false;
-            startAbstand = 0;
-
-            return;
-
-        }
-
-
-        // Bei normaler Bildgröße horizontal blättern.
-
-        if (
-            zoomStufe === 1 &&
-            !touchBewegt &&
-            Math.abs(differenzX) > 90 &&
-            Math.abs(differenzX) > Math.abs(differenzY)
-        ) {
-
-            if (differenzX < 0) {
-                nextImage();
-            } else {
-                prevImage();
-            }
-
-            letzteTouchZeit = 0;
-            letzterTouchKlick = Date.now();
-
-            return;
-
-        }
-
-
-        // Doppeltippen zum Zoomen oder Zurücksetzen.
-
-        const jetzt = Date.now();
-
-        if (!touchBewegt && jetzt - letzteTouchZeit < 350) {
-
-            if (zoomStufe === 1) {
-
-                zoomStufe = 2;
-                zoomX = 0;
-                zoomY = 0;
-
-                zoomAnwenden();
-
-            } else {
-
-                zoomZuruecksetzen();
-
-            }
-
-            letzteTouchZeit = 0;
-
-        } else if (!touchBewegt) {
-
-            letzteTouchZeit = jetzt;
-
-        }
-
-
-        // Touch-Klicks nicht zusätzlich
-        // durch den normalen Klick-Listener zoomen lassen.
-
-        letzterTouchKlick = jetzt;
+        startZoomX = zoomX;
+        startZoomY = zoomY;
 
         startAbstand = 0;
 
-    });
+        return;
+
+    }
+
+
+    if (aktiveFinger.size !== 0) return;
+
+
+    const differenzX = e.clientX - bewegungsStartX;
+    const differenzY = e.clientY - bewegungsStartY;
+
+
+    // Nach einem Pinch nicht versehentlich blättern.
+
+    if (pinchVerwendet) {
+
+        letzteTouchZeit = 0;
+        letzterTouchKlick = Date.now();
+
+        pinchVerwendet = false;
+        startAbstand = 0;
+
+        return;
+
+    }
+
+
+    // WISCHEN: Bei normaler Bildgröße blättern.
+    // Eine erkannte Fingerbewegung ist hier ausdrücklich erlaubt.
+
+    if (
+        zoomStufe === 1 &&
+        Math.abs(differenzX) > 90 &&
+        Math.abs(differenzX) > Math.abs(differenzY)
+    ) {
+
+        if (differenzX < 0) {
+            nextImage();
+        } else {
+            prevImage();
+        }
+
+        letzteTouchZeit = 0;
+        letzterTouchKlick = Date.now();
+
+        return;
+
+    }
+
+
+    // DOPPELTIPPEN: Vergrößern oder zurücksetzen.
+
+    const tapBewegung =
+        Math.abs(differenzX) < 15 &&
+        Math.abs(differenzY) < 15;
+
+    const jetzt = Date.now();
+
+    const tapAbstand = Math.hypot(
+        e.clientX - letzterTapX,
+        e.clientY - letzterTapY
+    );
+
+    if (
+        tapBewegung &&
+        jetzt - letzteTouchZeit < 400 &&
+        tapAbstand < 40
+    ) {
+
+        if (zoomStufe === 1) {
+
+            zoomStufe = 2;
+            zoomX = 0;
+            zoomY = 0;
+
+            zoomAnwenden();
+
+        } else {
+
+            zoomZuruecksetzen();
+
+        }
+
+        letzteTouchZeit = 0;
+
+    } else if (tapBewegung) {
+
+        letzteTouchZeit = jetzt;
+
+        letzterTapX = e.clientX;
+        letzterTapY = e.clientY;
+
+    } else {
+
+        letzteTouchZeit = 0;
+
+    }
+
+
+    letzterTouchKlick = jetzt;
+
+    startAbstand = 0;
+
+});
 
 
     // ------------------------------------
