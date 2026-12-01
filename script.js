@@ -1,3 +1,4 @@
+
 // ========================================
 // LIGHTBOX, SLIDESHOW UND TV-ZOOM
 // ========================================
@@ -17,12 +18,15 @@ let beschreibungElement;
 let videoOverlayElement;
 let zoomStatusElement;
 
+let lightboxSteuerungInitialisiert = false;
+
 
 // ========================================
 // ELEMENTE INITIALISIEREN
 // ========================================
 
 function lightboxElementeInitialisieren() {
+
     lightboxElement = document.getElementById("lightbox");
     grossesBildElement = document.getElementById("grossesBild");
     grossesVideoElement = document.getElementById("grossesVideo");
@@ -36,13 +40,27 @@ function lightboxElementeInitialisieren() {
     }
 
     if (!zoomStatusElement) {
+
         zoomStatusElement = document.createElement("div");
         zoomStatusElement.id = "zoomStatus";
         zoomStatusElement.setAttribute("aria-live", "polite");
         lightboxElement.appendChild(zoomStatusElement);
+
+    }
+
+    // Ereignis-Listener erst einrichten,
+    // nachdem alle Elemente vorhanden sind.
+
+    if (!lightboxSteuerungInitialisiert) {
+
+        lightboxSteuerungInitialisieren();
+
+        lightboxSteuerungInitialisiert = true;
+
     }
 
     return true;
+
 }
 
 
@@ -51,6 +69,7 @@ function lightboxElementeInitialisieren() {
 // ========================================
 
 function zoomZuruecksetzen() {
+
     zoomStufe = 1;
     zoomX = 0;
     zoomY = 0;
@@ -60,6 +79,7 @@ function zoomZuruecksetzen() {
     }
 
     zoomStatusAktualisieren();
+
 }
 
 
@@ -68,17 +88,26 @@ function zoomZuruecksetzen() {
 // ========================================
 
 function zoomStatusAktualisieren() {
+
     if (!zoomStatusElement) return;
 
     if (zoomStufe === 1) {
+
         zoomStatusElement.textContent =
             "Gesamtansicht · OK: Zoom";
+
         zoomStatusElement.style.display = "block";
+
     } else {
+
         zoomStatusElement.textContent =
-            zoomStufe + "× Zoom · Pfeile: Ausschnitt verschieben · OK: Zoom ändern";
+            zoomStufe.toFixed(1) +
+            "× Zoom · Pfeile: Ausschnitt verschieben · OK: Zoom ändern";
+
         zoomStatusElement.style.display = "block";
+
     }
+
 }
 
 
@@ -87,6 +116,7 @@ function zoomStatusAktualisieren() {
 // ========================================
 
 function zoomGrenzenBerechnen() {
+
     if (!grossesBildElement || zoomStufe === 1) {
         return;
     }
@@ -109,6 +139,7 @@ function zoomGrenzenBerechnen() {
 
     zoomX = Math.max(-maxX, Math.min(maxX, zoomX));
     zoomY = Math.max(-maxY, Math.min(maxY, zoomY));
+
 }
 
 
@@ -117,15 +148,25 @@ function zoomGrenzenBerechnen() {
 // ========================================
 
 function zoomAnwenden() {
+
     if (!grossesBildElement) return;
 
     zoomGrenzenBerechnen();
 
-    grossesBildElement.style.transform =
-        "translate(" + zoomX + "px, " + zoomY +
-        "px) scale(" + zoomStufe + ")";
+    if (zoomStufe === 1) {
+
+        grossesBildElement.style.transform = "";
+
+    } else {
+
+        grossesBildElement.style.transform =
+            "translate(" + zoomX + "px, " + zoomY +
+            "px) scale(" + zoomStufe + ")";
+
+    }
 
     zoomStatusAktualisieren();
+
 }
 
 
@@ -136,19 +177,28 @@ function zoomAnwenden() {
 function zoomWechseln() {
 
     if (zoomStufe < 1.5) {
+
         zoomStufe = 2;
+
     } else if (zoomStufe < 3) {
+
         zoomStufe = 4;
+
     } else {
+
         zoomStufe = 1;
+
     }
 
     if (zoomStufe === 1) {
+
         zoomX = 0;
         zoomY = 0;
+
     }
 
     zoomAnwenden();
+
 }
 
 
@@ -157,6 +207,7 @@ function zoomWechseln() {
 // ========================================
 
 function bildAusschnittVerschieben(richtung) {
+
     if (zoomStufe === 1) return;
 
     const schritt = 60;
@@ -167,6 +218,7 @@ function bildAusschnittVerschieben(richtung) {
     if (richtung === "unten") zoomY -= schritt;
 
     zoomAnwenden();
+
 }
 
 
@@ -175,6 +227,7 @@ function bildAusschnittVerschieben(richtung) {
 // ========================================
 
 function openLightbox(index) {
+
     if (!lightboxElementeInitialisieren()) return;
 
     if (index < 0 || index >= bilder.length) return;
@@ -193,63 +246,78 @@ function openLightbox(index) {
     grossesVideoElement.removeAttribute("src");
     grossesVideoElement.load();
 
-// TAGES-TRENNER
-if (eintrag.typ === "trenner") {
 
-    grossesBildElement.style.display = "none";
+    // TAGES-TRENNER
 
-    beschreibungElement.innerHTML =
-        '<div class="tagesTrenner">' +
+    if (eintrag.typ === "trenner") {
 
-            '<div class="tagesTrennerTextBox">' +
+        grossesBildElement.style.display = "none";
 
-                '<div class="tagesTrennerTitel">' +
-                    eintrag.titel +
+        beschreibungElement.innerHTML =
+
+            '<div class="tagesTrenner">' +
+
+                '<div class="tagesTrennerTextBox">' +
+
+                    '<div class="tagesTrennerTitel">' +
+                        eintrag.titel +
+                    '</div>' +
+
+                    '<div class="tagesTrennerText">' +
+                        eintrag.text +
+                    '</div>' +
+
+                    (eintrag.sterne
+                        ? '<div class="tagesTrennerSterne">' +
+                            eintrag.sterne +
+                          '</div>'
+                        : '') +
+
                 '</div>' +
 
-                '<div class="tagesTrennerText">' +
-                    eintrag.text +
-                '</div>' +
-
-                (eintrag.sterne
-                    ? '<div class="tagesTrennerSterne">' +
-                        eintrag.sterne +
+                (eintrag.datei
+                    ? '<div class="tagesTrennerKartenBereich">' +
+                        '<img class="tagesTrennerKarte" src="' +
+                            eintrag.datei +
+                            '" alt="' + eintrag.titel + '">' +
                       '</div>'
                     : '') +
 
-            '</div>' +
+            '</div>';
 
-            (eintrag.datei
-                ? '<div class="tagesTrennerKartenBereich">' +
-                    '<img class="tagesTrennerKarte" src="' +
-                        eintrag.datei +
-                        '" alt="' + eintrag.titel + '">' +
-                  '</div>'
-                : '') +
+    }
 
-        '</div>';
-}
 
     // VIDEO
+
     else if (eintrag.typ === "video") {
+
         grossesVideoElement.src = eintrag.datei;
         grossesVideoElement.style.display = "block";
         grossesVideoElement.load();
 
         videoOverlayElement.style.display = "flex";
         beschreibungElement.textContent = eintrag.text || "";
+
     }
 
+
     // NORMALES BILD
+
     else {
+
         grossesBildElement.src = eintrag.datei;
         grossesBildElement.style.display = "block";
 
         beschreibungElement.textContent = eintrag.text || "";
+
     }
 
+
     lightboxElement.style.display = "flex";
+
     zoomStatusAktualisieren();
+
 }
 
 
@@ -258,6 +326,7 @@ if (eintrag.typ === "trenner") {
 // ========================================
 
 function closeLightbox() {
+
     if (!lightboxElementeInitialisieren()) return;
 
     grossesVideoElement.pause();
@@ -268,6 +337,7 @@ function closeLightbox() {
     videoOverlayElement.style.display = "none";
 
     zoomZuruecksetzen();
+
 }
 
 
@@ -276,40 +346,34 @@ function closeLightbox() {
 // ========================================
 
 function nextImage() {
+
     if (aktuellesBild >= bilder.length - 1) {
+
         closeLightbox();
         return;
+
     }
 
     openLightbox(aktuellesBild + 1);
+
 }
 
+
 function prevImage() {
+
     if (aktuellesBild <= 0) return;
 
     openLightbox(aktuellesBild - 1);
+
 }
 
 
 // ========================================
-// HINTERGRUNDKLICK
-// ========================================
-
-document.getElementById("lightbox").addEventListener(
-    "click",
-    function(e) {
-        if (e.target === this) {
-            closeLightbox();
-        }
-    }
-);
-
-
-// ========================================
-// FERNBEDIENUNG UND TASTATUR
+// TASTATUR UND FERNBEDIENUNG
 // ========================================
 
 document.addEventListener("keydown", function(e) {
+
     if (!lightboxElement) {
         lightboxElement = document.getElementById("lightbox");
     }
@@ -321,57 +385,83 @@ document.addEventListener("keydown", function(e) {
 
     const taste = e.key;
 
+
     // Zoom: OK / Enter / Leertaste
+
     if (taste === "Enter" || taste === " ") {
+
         e.preventDefault();
         zoomWechseln();
         return;
+
     }
 
+
     // Schließen: Escape / Backspace
+
     if (taste === "Escape" || taste === "Backspace") {
+
         e.preventDefault();
         closeLightbox();
         return;
+
     }
 
+
     // Bei Zoom verschieben die Pfeile das Foto.
+
     if (zoomStufe > 1) {
+
         if (taste === "ArrowLeft") {
+
             e.preventDefault();
             bildAusschnittVerschieben("links");
+
         }
 
         if (taste === "ArrowRight") {
+
             e.preventDefault();
             bildAusschnittVerschieben("rechts");
+
         }
 
-        if (e.key === "ArrowUp") {
+        if (taste === "ArrowUp") {
+
             e.preventDefault();
             e.stopPropagation();
             bildAusschnittVerschieben("oben");
-    }
 
+        }
 
         if (taste === "ArrowDown") {
+
             e.preventDefault();
             bildAusschnittVerschieben("unten");
+
         }
 
         return;
+
     }
 
+
     // In der Gesamtansicht blättern.
+
     if (taste === "ArrowRight") {
+
         e.preventDefault();
         nextImage();
+
     }
 
     if (taste === "ArrowLeft") {
+
         e.preventDefault();
         prevImage();
+
     }
+
 });
 
 
@@ -380,10 +470,13 @@ document.addEventListener("keydown", function(e) {
 // ========================================
 
 function videoStarten() {
+
     const video = document.getElementById("grossesVideo");
 
     video.play();
+
     document.getElementById("videoOverlay").style.display = "none";
+
 }
 
 
@@ -392,16 +485,15 @@ function videoStarten() {
 // ========================================
 
 function toggleMenu() {
+
     document.getElementById("nav").classList.toggle("offen");
+
 }
 
 
 // ========================================
-// WISCHGESTEN AUF DEM SMARTPHONE
-// ========================================
-
-// ========================================
-// SMARTPHONE: PINCH-ZOOM, VERSCHIEBEN UND BLÄTTERN
+// SMARTPHONE UND MAUS:
+// PINCH-ZOOM, VERSCHIEBEN UND BLÄTTERN
 // ========================================
 
 const aktiveFinger = new Map();
@@ -419,12 +511,15 @@ let bewegungsStartX = 0;
 let bewegungsStartY = 0;
 
 let letzteTouchZeit = 0;
-
-let touchBewegt = false;
 let letzterTouchKlick = 0;
 
+let touchBewegt = false;
+let pinchVerwendet = false;
 
-// Abstand zwischen zwei Fingern
+
+// ========================================
+// HILFSFUNKTIONEN FÜR FINGER
+// ========================================
 
 function fingerAbstand(a, b) {
 
@@ -432,10 +527,9 @@ function fingerAbstand(a, b) {
         a.x - b.x,
         a.y - b.y
     );
+
 }
 
-
-// Mittelpunkt zwischen zwei Fingern
 
 function fingerMitte(a, b) {
 
@@ -443,10 +537,9 @@ function fingerMitte(a, b) {
         x: (a.x + b.x) / 2,
         y: (a.y + b.y) / 2
     };
+
 }
 
-
-// Fingerposition aktualisieren
 
 function fingerPosition(e) {
 
@@ -454,160 +547,257 @@ function fingerPosition(e) {
         x: e.clientX,
         y: e.clientY
     };
+
 }
 
 
-// Fingerbewegungen beginnen
+// ========================================
+// ZOOMSTEUERUNG INITIALISIEREN
+// ========================================
 
-grossesBildElement.addEventListener("pointerdown", function(e) {
+function lightboxSteuerungInitialisieren() {
 
-    if (e.pointerType === "mouse" && e.button !== 0) return;
 
-    e.preventDefault();
+    // Hintergrundklick zum Schließen
 
-    grossesBildElement.setPointerCapture(e.pointerId);
+    lightboxElement.addEventListener("click", function(e) {
 
-    aktiveFinger.set(
-        e.pointerId,
-        fingerPosition(e)
-    );
+        if (e.target === lightboxElement) {
+            closeLightbox();
+        }
 
-    touchBewegt = false;
+    });
 
-    if (aktiveFinger.size === 1) {
 
-        bewegungsStartX = e.clientX;
-        bewegungsStartY = e.clientY;
+    // ------------------------------------
+    // POINTERDOWN
+    // ------------------------------------
 
-        startZoomX = zoomX;
-        startZoomY = zoomY;
-    }
+    grossesBildElement.addEventListener("pointerdown", function(e) {
 
-    if (aktiveFinger.size === 2) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
 
-        const finger = [...aktiveFinger.values()];
+        if (aktiveFinger.size >= 2) return;
 
-        startAbstand = fingerAbstand(
-            finger[0],
-            finger[1]
+        e.preventDefault();
+
+        grossesBildElement.setPointerCapture(e.pointerId);
+
+        aktiveFinger.set(
+            e.pointerId,
+            fingerPosition(e)
         );
 
-        startZoom = zoomStufe;
+        touchBewegt = false;
 
-        startZoomX = zoomX;
-        startZoomY = zoomY;
+        if (aktiveFinger.size === 1) {
 
-        const mitte = fingerMitte(
-            finger[0],
-            finger[1]
-        );
+            bewegungsStartX = e.clientX;
+            bewegungsStartY = e.clientY;
 
-        startMitteX = mitte.x;
-        startMitteY = mitte.y;
-    }
-
-});
-
-
-// Fingerbewegungen verarbeiten
-
-grossesBildElement.addEventListener("pointermove", function(e) {
-
-    if (!aktiveFinger.has(e.pointerId)) return;
-
-    e.preventDefault();
-
-    aktiveFinger.set(
-        e.pointerId,
-        fingerPosition(e)
-    );
-
-    if (aktiveFinger.size === 2) {
-
-        const finger = [...aktiveFinger.values()];
-
-        const abstand = fingerAbstand(
-            finger[0],
-            finger[1]
-        );
-
-        const mitte = fingerMitte(
-            finger[0],
-            finger[1]
-        );
-
-        if (startAbstand > 0) {
-
-            const neuerZoom = Math.max(
-                1,
-                Math.min(
-                    6,
-                    startZoom * (abstand / startAbstand)
-                )
-            );
-
-            zoomStufe = neuerZoom;
-
-            if (zoomStufe === 1) {
-
-                zoomX = 0;
-                zoomY = 0;
-
-            } else {
-
-                zoomX = startZoomX +
-                    (mitte.x - startMitteX);
-
-                zoomY = startZoomY +
-                    (mitte.y - startMitteY);
-            }
-
-            zoomAnwenden();
+            startZoomX = zoomX;
+            startZoomY = zoomY;
 
         }
 
-        touchBewegt = true;
 
-        return;
-    }
+        // Zweiter Finger: Pinch vorbereiten
+
+        if (aktiveFinger.size === 2) {
+
+            const finger = [...aktiveFinger.values()];
+
+            startAbstand = fingerAbstand(
+                finger[0],
+                finger[1]
+            );
+
+            startZoom = zoomStufe;
+
+            startZoomX = zoomX;
+            startZoomY = zoomY;
+
+            const mitte = fingerMitte(
+                finger[0],
+                finger[1]
+            );
+
+            startMitteX = mitte.x;
+            startMitteY = mitte.y;
+
+            pinchVerwendet = true;
+
+        }
+
+    });
 
 
-    if (aktiveFinger.size === 1 && zoomStufe > 1) {
+    // ------------------------------------
+    // POINTERMOVE
+    // ------------------------------------
 
-        zoomX = startZoomX +
-            (e.clientX - bewegungsStartX);
+    grossesBildElement.addEventListener("pointermove", function(e) {
 
-        zoomY = startZoomY +
-            (e.clientY - bewegungsStartY);
+        if (!aktiveFinger.has(e.pointerId)) return;
 
-        zoomAnwenden();
+        e.preventDefault();
 
-        touchBewegt = true;
-    }
-
-});
+        aktiveFinger.set(
+            e.pointerId,
+            fingerPosition(e)
+        );
 
 
-// Finger loslassen
+        // Zwei Finger: stufenloser Pinch-Zoom
 
-grossesBildElement.addEventListener("pointerup", function(e) {
+        if (aktiveFinger.size === 2) {
 
-    if (!aktiveFinger.has(e.pointerId)) return;
+            const finger = [...aktiveFinger.values()];
 
-    const startX = bewegungsStartX;
-    const startY = bewegungsStartY;
+            const abstand = fingerAbstand(
+                finger[0],
+                finger[1]
+            );
 
-    aktiveFinger.delete(e.pointerId);
+            const mitte = fingerMitte(
+                finger[0],
+                finger[1]
+            );
 
-    if (aktiveFinger.size === 0) {
+            if (startAbstand > 0) {
 
-        const differenzX = e.clientX - startX;
-        const differenzY = e.clientY - startY;
+                const neuerZoom = Math.max(
+                    1,
+                    Math.min(
+                        6,
+                        startZoom * (abstand / startAbstand)
+                    )
+                );
 
-        // Nur bei normaler Bildgröße blättern
+                zoomStufe = neuerZoom;
+
+                if (zoomStufe === 1) {
+
+                    zoomX = 0;
+                    zoomY = 0;
+
+                } else {
+
+                    zoomX = startZoomX +
+                        (mitte.x - startMitteX);
+
+                    zoomY = startZoomY +
+                        (mitte.y - startMitteY);
+
+                }
+
+                zoomAnwenden();
+
+            }
+
+            touchBewegt = true;
+
+            return;
+
+        }
+
+
+        // Ein Finger: Bild verschieben,
+        // wenn bereits hineingezoomt wurde.
+
+        if (aktiveFinger.size === 1 && zoomStufe > 1) {
+
+            zoomX = startZoomX +
+                (e.clientX - bewegungsStartX);
+
+            zoomY = startZoomY +
+                (e.clientY - bewegungsStartY);
+
+            zoomAnwenden();
+
+            touchBewegt = true;
+
+            return;
+
+        }
+
+
+        // Bewegung erkennen, damit ein Wischen
+        // nicht als Doppeltippen gewertet wird.
+
+        if (
+            Math.abs(e.clientX - bewegungsStartX) > 8 ||
+            Math.abs(e.clientY - bewegungsStartY) > 8
+        ) {
+
+            touchBewegt = true;
+
+        }
+
+    });
+
+
+    // ------------------------------------
+    // POINTERUP
+    // ------------------------------------
+
+    grossesBildElement.addEventListener("pointerup", function(e) {
+
+        if (!aktiveFinger.has(e.pointerId)) return;
+
+        aktiveFinger.delete(e.pointerId);
+
+
+        // Nach einem Pinch mit einem Finger
+        // weiter verschieben können.
+
+        if (aktiveFinger.size === 1) {
+
+            const verbleibenderFinger =
+                [...aktiveFinger.values()][0];
+
+            bewegungsStartX = verbleibenderFinger.x;
+            bewegungsStartY = verbleibenderFinger.y;
+
+            startZoomX = zoomX;
+            startZoomY = zoomY;
+
+            startAbstand = 0;
+
+            return;
+
+        }
+
+
+        // Erst wenn alle Finger losgelassen wurden.
+
+        if (aktiveFinger.size !== 0) return;
+
+
+        const differenzX = e.clientX - bewegungsStartX;
+        const differenzY = e.clientY - bewegungsStartY;
+
+
+        // Nach einem Pinch nicht versehentlich blättern.
+
+        if (pinchVerwendet) {
+
+            letzteTouchZeit = 0;
+            letzterTouchKlick = Date.now();
+
+            pinchVerwendet = false;
+            startAbstand = 0;
+
+            return;
+
+        }
+
+
+        // Bei normaler Bildgröße horizontal blättern.
 
         if (
             zoomStufe === 1 &&
+            !touchBewegt &&
             Math.abs(differenzX) > 90 &&
             Math.abs(differenzX) > Math.abs(differenzY)
         ) {
@@ -618,99 +808,117 @@ grossesBildElement.addEventListener("pointerup", function(e) {
                 prevImage();
             }
 
+            letzteTouchZeit = 0;
+            letzterTouchKlick = Date.now();
+
             return;
+
         }
 
-// Doppeltippen zum Zoomen oder Zurücksetzen
 
-const jetzt = Date.now();
+        // Doppeltippen zum Zoomen oder Zurücksetzen.
 
-if (!touchBewegt && jetzt - letzteTouchZeit < 350) {
+        const jetzt = Date.now();
 
-    if (zoomStufe === 1) {
-        zoomStufe = 2;
+        if (!touchBewegt && jetzt - letzteTouchZeit < 350) {
+
+            if (zoomStufe === 1) {
+
+                zoomStufe = 2;
+                zoomX = 0;
+                zoomY = 0;
+
+                zoomAnwenden();
+
+            } else {
+
+                zoomZuruecksetzen();
+
+            }
+
+            letzteTouchZeit = 0;
+
+        } else if (!touchBewegt) {
+
+            letzteTouchZeit = jetzt;
+
+        }
+
+
+        // Touch-Klicks nicht zusätzlich
+        // durch den normalen Klick-Listener zoomen lassen.
+
+        letzterTouchKlick = jetzt;
+
+        startAbstand = 0;
+
+    });
+
+
+    // ------------------------------------
+    // POINTERCANCEL
+    // ------------------------------------
+
+    grossesBildElement.addEventListener("pointercancel", function(e) {
+
+        aktiveFinger.delete(e.pointerId);
+
+        if (aktiveFinger.size < 2) {
+            startAbstand = 0;
+        }
+
+        pinchVerwendet = false;
+        letzteTouchZeit = 0;
+
+    });
+
+
+    // ------------------------------------
+    // MAUS: ZOOM MIT MAUSRAD
+    // ------------------------------------
+
+    grossesBildElement.addEventListener("wheel", function(e) {
+
+        e.preventDefault();
+
+        zoomStufe = Math.max(
+            1,
+            Math.min(
+                6,
+                zoomStufe + (e.deltaY < 0 ? 0.25 : -0.25)
+            )
+        );
+
+        if (zoomStufe === 1) {
+
+            zoomX = 0;
+            zoomY = 0;
+
+        }
+
         zoomAnwenden();
-    } else {
-        zoomZuruecksetzen();
-    }
+
+    }, { passive: false });
+
+
+    // ------------------------------------
+    // MAUS: ZOOM DURCH KLICK
+    // ------------------------------------
+
+    grossesBildElement.addEventListener("click", function(e) {
+
+        e.stopPropagation();
+
+        // Touch-Klicks nicht zusätzlich verarbeiten.
+
+        if (Date.now() - letzterTouchKlick < 500) return;
+
+        zoomWechseln();
+
+    });
+
 
 }
-
-letzteTouchZeit = jetzt;
-letzterTouchKlick = jetzt;
-
-
-// Fingerbewegung abbrechen
-
-grossesBildElement.addEventListener("pointercancel", function(e) {
-
-    aktiveFinger.delete(e.pointerId);
-
-    if (aktiveFinger.size < 2) {
-        startAbstand = 0;
-    }
-
-});
-
-
-// Maus: Ziehen zum Verschieben
-
-grossesBildElement.addEventListener("wheel", function(e) {
-
-    e.preventDefault();
-
-    zoomStufe = Math.max(
-        1,
-        Math.min(
-            6,
-            zoomStufe + (e.deltaY < 0 ? 0.25 : -0.25)
-        )
-    );
-
-    if (zoomStufe === 1) {
-        zoomX = 0;
-        zoomY = 0;
-    }
-
-    zoomAnwenden();
-
-}, { passive: false });
-
-
-// Maus ziehen
-
-let mausZiehen = false;
-let mausStartX = 0;
-let mausStartY = 0;
-
-grossesBildElement.addEventListener("mousedown", function(e) {
-
-    if (e.button !== 0 || zoomStufe === 1) return;
-
-    mausZiehen = true;
-
-    mausStartX = e.clientX - zoomX;
-    mausStartY = e.clientY - zoomY;
-
-});
-
-document.addEventListener("mousemove", function(e) {
-
-    if (!mausZiehen) return;
-
-    zoomX = e.clientX - mausStartX;
-    zoomY = e.clientY - mausStartY;
-
-    zoomAnwenden();
-
-});
-
-document.addEventListener("mouseup", function() {
-
-    mausZiehen = false;
-
-});
-
 
 
 // ========================================
@@ -718,25 +926,9 @@ document.addEventListener("mouseup", function() {
 // ========================================
 
 window.addEventListener("resize", function() {
+
     if (zoomStufe > 1) {
         zoomAnwenden();
     }
-});
-
-// ========================================
-// ZOOM DURCH MAUSKLICK
-// ========================================
-
-document.getElementById("grossesBild").addEventListener("click", function(e) {
-
-    e.stopPropagation();
-
-    // Touch-Klicks nicht zusätzlich verarbeiten
-
-    if (Date.now() - letzterTouchKlick < 500) return;
-
-    zoomWechseln();
 
 });
-
-    }})
